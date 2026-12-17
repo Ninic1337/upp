@@ -29,12 +29,20 @@ namespace teamwork
             {
                 return name;
             }
+            set
+            {
+                name = value;
+            }
         }
         public string Surname
         {
             get
             {
                 return surname;
+            }
+            set
+            {
+                surname = value;
             }
         }
         public DateTime Date_born
