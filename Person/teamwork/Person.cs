@@ -2,9 +2,6 @@
 
 namespace teamwork
 {
-    /// <summary>
-    /// Человек: имя, фамилия и дата рождения.
-    /// </summary>
     internal class Person
     {
         private string name;
@@ -41,7 +38,6 @@ namespace teamwork
             set => dateBorn = value;
         }
 
-        /// <summary>Год рождения: можно читать и менять отдельно от полной даты.</summary>
         public int Date_bornGetSet
         {
             get => dateBorn.Year;
@@ -56,6 +52,25 @@ namespace teamwork
         public virtual string ToShortString()
         {
             return $"Имя: {Name} | Фамилия: {Surname}";
+        }
+        public override bool Equals(object?obj)
+        {
+            if(obj is not Person other) { return false; }
+            return Name == other.Name && Surname == other.Surname && Date_born == other.Date_born;
+        }
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, Surname, Date_born);
+        }
+        public static bool operator ==(Person a, Person b)
+        {
+            if(ReferenceEquals(a, b)) return true;
+            if (a is null || b is null) return  false;
+            return a.Equals(b);
+        }
+        public static bool operator !=(Person a, Person b)
+        {
+            return !(a == b);
         }
     }
 }
