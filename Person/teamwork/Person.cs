@@ -70,7 +70,7 @@ namespace teamwork
         }
         public static bool operator !=(Person a, Person b)
         {
-            return !(a == b);
+            return !(a == b); // ывыфвфыв
         }
     }
 }
