@@ -2,6 +2,6 @@
 
 public interface IDateAndCopy
 {
-    object DeepСopy();
+    object DeepCopy();
     DateTime Date {  get; set; }
 }

@@ -1,8 +1,4 @@
 ﻿using System;
-
-/// <summary>
-/// Форма обучения.
-/// </summary>
 enum Education
 {
     Specialist,
@@ -12,10 +8,8 @@ enum Education
 
 namespace teamwork
 {
-    /// <summary>
-    /// Студент: персональные данные, форма обучения, группа и список экзаменов.
-    /// </summary>
-    internal class Student
+
+    internal class Student: Person, IDateAndCopy
     {
         private Person data;
         private Education education;
@@ -32,6 +26,25 @@ namespace teamwork
         public Student()
             : this(new Person(), Education.Specialist, 0)
         {
+        }
+        public override object DeepCopy()
+        {
+            Student copy = new Student(this.Data, this.education, this.groupNumber);
+
+            if (this.exams != null && this.exams.Length > 0)
+            {
+                Exam[] copiedExams = new Exam[this.exams.Length];
+                for (int i = 0; i < this.exams.Length; i++)
+                {
+                    if (this.exams[i] != null)
+                    {
+                        copiedExams[i] = (Exam)this.exams[i].DeepCopy();
+                    }
+                }
+                copy.Exams = copiedExams;
+            }
+
+            return copy;
         }
 
         public Person Data
@@ -58,37 +71,29 @@ namespace teamwork
             set => exams = value;
         }
 
-        /// <summary>Средний балл всех сданных экзаменов (0, если экзаменов нет).</summary>
+
         public double GetAvg
         {
             get
             {
-                if (exams == null || exams.Length == 0)
+                if(exams == null)
                 {
                     return 0;
                 }
-
-                double sum = 0;
-                int count = 0;
-                foreach (Exam exam in exams)
+                double avg = 0;
+                int kolvo = 0;
+                for(int i =0; i<exams.Length; i++)
                 {
-                    if (exam == null)
-                    {
-                        continue;
-                    }
-
-                    sum += exam.Mark;
-                    count++;
+                    avg += exams[i].Mark;
+                    kolvo++;
                 }
-
-                return count == 0 ? 0 : sum / count;
+                return avg / kolvo;
             }
         }
 
-        /// <summary>Подходит ли студенту указанная форма обучения.</summary>
+ 
         public bool this[Education index] => education == index;
-
-        /// <summary>Добавить один или несколько экзаменов.</summary>
+        
         public void AddExams(params Exam[] newExams)
         {
             if (newExams == null || newExams.Length == 0)

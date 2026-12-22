@@ -1,12 +1,11 @@
 ﻿using System;
-
 namespace teamwork
 {
-    internal class Person
+    internal class Person: IDateAndCopy
     {
-        private string name;
-        private string surname;
-        private DateTime dateBorn;
+        protected string name;
+        protected string surname;
+        protected DateTime dateBorn;
 
         public Person(string name, string surname, DateTime dateBorn)
         {
@@ -14,7 +13,7 @@ namespace teamwork
             this.surname = surname;
             this.dateBorn = dateBorn;
         }
-
+        
         public Person()
             : this(string.Empty, string.Empty, new DateTime(2000, 1, 1))
         {
@@ -33,6 +32,11 @@ namespace teamwork
         }
 
         public DateTime Date_born
+        {
+            get => dateBorn;
+            set => dateBorn = value;
+        }
+        public DateTime Date
         {
             get => dateBorn;
             set => dateBorn = value;
@@ -71,6 +75,11 @@ namespace teamwork
         public static bool operator !=(Person a, Person b)
         {
             return !(a == b); // ывыфвфыв
+        }
+
+        public virtual object DeepCopy()
+        {
+            return new  Person(Name, Surname, Date_born);
         }
     }
 }
