@@ -9,7 +9,7 @@ enum Education
 namespace teamwork
 {
 
-    internal class Student: Person, IDateAndCopy
+    internal class Student: Person
     {
         private Person data;
         private Education education;
