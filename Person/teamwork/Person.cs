@@ -1,61 +1,80 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace teamwork
 {
-    /// <summary>
-    /// Человек: имя, фамилия и дата рождения.
-    /// </summary>
     internal class Person
     {
         private string name;
         private string surname;
-        private DateTime dateBorn;
-
-        public Person(string name, string surname, DateTime dateBorn)
+        private DateTime date_born;
+        public Person(string name, string surname, DateTime date_born)
         {
             this.name = name;
             this.surname = surname;
-            this.dateBorn = dateBorn;
+            this.date_born = date_born;
         }
-
         public Person()
-            : this(string.Empty, string.Empty, new DateTime(2000, 1, 1))
         {
+            name = null;
+            surname = null;
+            date_born = new DateTime(2000, 1, 1);
         }
-
         public string Name
         {
-            get => name;
-            set => name = value;
+            get
+            {
+                return name;
+            }
+            set
+            {
+                name = value;
+            }
         }
-
         public string Surname
         {
-            get => surname;
-            set => surname = value;
+            get
+            {
+                return surname;
+            }
+            set
+            {
+                surname = value;
+            }
         }
-
         public DateTime Date_born
         {
-            get => dateBorn;
-            set => dateBorn = value;
+            get
+            {
+                return date_born;
+            }
+            set
+            {
+                date_born = value;
+            }
         }
-
-        /// <summary>Год рождения: можно читать и менять отдельно от полной даты.</summary>
         public int Date_bornGetSet
         {
-            get => dateBorn.Year;
-            set => dateBorn = new DateTime(value, dateBorn.Month, dateBorn.Day);
+            get
+            {
+                return date_born.Year;
+            }
+            set
+            {
+                date_born = new DateTime(value, date_born.Month, date_born.Day);
+            }
         }
-
         public override string ToString()
         {
-            return $"Имя: {Name} | Фамилия: {Surname} | Дата рождения: {Date_born:dd.MM.yyyy}";
+            return $"{Surname} {Name} (дата рождения: {Date_born:dd.MM.yyyy})";
         }
-
         public virtual string ToShortString()
         {
-            return $"Имя: {Name} | Фамилия: {Surname}";
+            return $"{Surname} {Name}";
         }
+
     }
 }

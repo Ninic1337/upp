@@ -1,117 +1,138 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-/// <summary>
-/// Форма обучения.
-/// </summary>
+
 enum Education
 {
-    Specialist,
-    Bachelor,
-    SecondEducation
+    Specialist, Bachelor, SecondEducation
 }
 
 namespace teamwork
 {
-    /// <summary>
-    /// Студент: персональные данные, форма обучения, группа и список экзаменов.
-    /// </summary>
     internal class Student
     {
         private Person data;
         private Education education;
         private int groupNumber;
-        private Exam[] exams = Array.Empty<Exam>();
+        private Exam[] exams;
 
         public Student(Person data, Education education, int groupNumber)
         {
-            this.data = data ?? new Person();
+            this.data = data;
             this.education = education;
             this.groupNumber = groupNumber;
+            exams = new Exam[0];
         }
 
         public Student()
-            : this(new Person(), Education.Specialist, 0)
         {
+            data = null;
+            education = 0;
+            groupNumber = 0;
+            exams = new Exam[0];
         }
-
         public Person Data
         {
-            get => data;
-            set => data = value;
+            get
+            {
+                return data;
+            }
+            set
+            {
+                data = value;
+            }
         }
-
         public Education Education
         {
-            get => education;
-            set => education = value;
+            get
+            {
+                return education;
+            }
+            set
+            {
+                education = value;
+            }
         }
-
         public int GroupNumber
         {
-            get => groupNumber;
-            set => groupNumber = value;
+            get
+            {
+                return groupNumber;
+            }
+            set
+            {
+                groupNumber = value;
+            }
         }
-
         public Exam[] Exams
         {
-            get => exams;
-            set => exams = value;
+            get
+            {
+                return exams;
+            }
+            set
+            {
+                exams = value;
+            }
         }
-
-        /// <summary>Средний балл всех сданных экзаменов (0, если экзаменов нет).</summary>
         public double GetAvg
         {
             get
             {
-                if (exams == null || exams.Length == 0)
+                if (exams == null)
                 {
                     return 0;
                 }
-
-                double sum = 0;
-                int count = 0;
-                foreach (Exam exam in exams)
+                double avg = 0;
+                int kolvo = 0;
+                for (int i = 0; i < exams.Length; i++)
                 {
-                    if (exam == null)
-                    {
-                        continue;
-                    }
-
-                    sum += exam.Mark;
-                    count++;
+                    avg += exams[i].Mark;
+                    kolvo++;
                 }
-
-                return count == 0 ? 0 : sum / count;
+                return avg / kolvo;
             }
         }
-
-        /// <summary>Подходит ли студенту указанная форма обучения.</summary>
-        public bool this[Education index] => education == index;
-
-        /// <summary>Добавить один или несколько экзаменов.</summary>
+        public bool this[Education index]
+        {
+            get
+            {
+                if (education == index)
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
         public void AddExams(params Exam[] newExams)
         {
             if (newExams == null || newExams.Length == 0)
             {
                 return;
             }
-
-            exams ??= Array.Empty<Exam>();
-            int oldLength = exams.Length;
-            Array.Resize(ref exams, oldLength + newExams.Length);
-            Array.Copy(newExams, 0, exams, oldLength, newExams.Length);
+            else
+            {
+                int oldLength = exams.Length;
+                Array.Resize(ref exams, oldLength + newExams.Length);
+                Array.Copy(newExams, 0, exams, oldLength, newExams.Length);
+            }
         }
-
         public override string ToString()
         {
-            return $"Данные: {data} | Образование: {education} | Номер группы: {groupNumber} | " +
-                   $"Экзамены: {string.Join<Exam>(" | ", exams ?? Array.Empty<Exam>())}";
+            return $"Студент: {data}\nОбразование: {education}, Группа: {groupNumber}\nЭкзамены: {string.Join<Exam>("; ", exams)}";
         }
 
         public virtual string ToShortString()
         {
-            return $"Данные: {data} | Образование: {education} | Номер группы: {groupNumber} | " +
-                   $"Средний балл: {GetAvg:0.##}";
+            return $"Студент: {data}\nОбразование: {education}, Группа: {groupNumber}\nСредний балл: {GetAvg:F2}";
         }
+
     }
 }
