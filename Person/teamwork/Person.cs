@@ -13,10 +13,12 @@ namespace teamwork
             this.surname = surname;
             this.dateBorn = dateBorn;
         }
-        
+
         public Person()
-            : this(string.Empty, string.Empty, new DateTime(2000, 1, 1))
         {
+            name = null;
+            surname = null;
+            Date_born = new DateTime(2000, 1, 1);
         }
 
         public string Name
