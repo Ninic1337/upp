@@ -81,7 +81,7 @@ namespace teamwork
 
         public virtual object DeepCopy()
         {
-            return new  Person(Name, Surname, Date_born);
+            return new Person(Name, Surname, Date_born);
         }
     }
 }
