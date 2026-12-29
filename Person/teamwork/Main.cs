@@ -20,7 +20,7 @@ class Program
         student.Data = new Person("Мария", "Петрова", new DateTime(2003, 11, 3));
         student.Education = Education.SecondEducation;
         student.GroupNumber = 32;
-        student.Exams = new Exam[] { new Exam("Математика", 5, new DateTime(2025, 6, 10)) };
+        //student.Exams = new Exam[] { new Exam("Математика", 5, new DateTime(2025, 6, 10)) };
 
         Console.WriteLine("3. После изменения свойств (ToString):");
         Console.WriteLine(student.ToString());

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+
 enum Education
 {
     Specialist,
@@ -8,44 +10,42 @@ enum Education
 
 namespace teamwork
 {
-
-    internal class Student: Person
+    internal class Student : Person
     {
-        private Person data;
         private Education education;
         private int groupNumber;
-        private Exam[] exams;
+        private ArrayList tests;
+        private ArrayList exams;
 
         public Student(Person data, Education education, int groupNumber)
+            : base(data.Name, data.Surname, data.Date_born)
         {
-            this.data = data;
             this.education = education;
             this.groupNumber = groupNumber;
-            exams = new Exam[0];
+            tests = new ArrayList();
+            exams = new ArrayList();
         }
 
-        public Student()
+        public Student() : base()
         {
-            data = null;
-            education = 0;
+            education = Education.Specialist;
             groupNumber = 0;
-            exams = new Exam[0];
+            tests = new ArrayList();
+            exams = new ArrayList();
         }
+
         public override object DeepCopy()
         {
-            Student copy = new Student(this.Data, this.education, this.groupNumber);
+            Student copy = new Student(Data, education, groupNumber);
 
-            if (this.exams != null && this.exams.Length > 0)
+            foreach (Exam exam in exams)
             {
-                Exam[] copiedExams = new Exam[this.exams.Length];
-                for (int i = 0; i < this.exams.Length; i++)
-                {
-                    if (this.exams[i] != null)
-                    {
-                        copiedExams[i] = (Exam)this.exams[i].DeepCopy();
-                    }
-                }
-                copy.Exams = copiedExams;
+                copy.Exams.Add(exam.DeepCopy());
+            }
+
+            foreach (Test test in tests)
+            {
+                copy.Tests.Add(new Test(test.LessonName, test.IsPassed));
             }
 
             return copy;
@@ -53,8 +53,13 @@ namespace teamwork
 
         public Person Data
         {
-            get => data;
-            set => data = value;
+            get => new Person(name, surname, dateBorn);
+            set
+            {
+                name = value.Name;
+                surname = value.Surname;
+                dateBorn = value.Date_born;
+            }
         }
 
         public Education Education
@@ -69,34 +74,89 @@ namespace teamwork
             set => groupNumber = value;
         }
 
-        public Exam[] Exams
+        public ArrayList Exams
         {
             get => exams;
             set => exams = value;
         }
 
+        public ArrayList Tests
+        {
+            get => tests;
+            set => tests = value;
+        }
 
         public double GetAvg
         {
             get
             {
-                if(exams == null)
+                if (exams.Count == 0)
                 {
                     return 0;
                 }
+
                 double avg = 0;
                 int kolvo = 0;
-                for(int i =0; i<exams.Length; i++)
+
+                foreach (Exam exam in exams)
                 {
-                    avg += exams[i].Mark;
+                    avg += exam.Mark;
                     kolvo++;
                 }
+
                 return avg / kolvo;
             }
         }
 
- 
         public bool this[Education index] => education == index;
+        public override bool Equals(object? obj)
+        {
+            if (obj is not Student other) return false;
+
+            if (!base.Equals(other) ||
+                education != other.education ||
+                groupNumber != other.groupNumber ||
+                exams.Count != other.exams.Count ||
+                tests.Count != other.tests.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < exams.Count; i++)
+            {
+                if (!object.Equals(exams[i], other.exams[i]))
+                    return false;
+            }
+
+            for (int i = 0; i < tests.Count; i++)
+            {
+                Test a = (Test)tests[i];
+                Test b = (Test)other.tests[i];
+
+                if (a.LessonName != b.LessonName || a.IsPassed != b.IsPassed)
+                    return false;
+            }
+
+            return true;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(base.GetHashCode(), education,
+                groupNumber, exams.Count, tests.Count);
+        }
+
+        public static bool operator ==(Student? a, Student? b)
+        {
+            if (ReferenceEquals(a, b)) return true;
+            if (a is null || b is null) return false;
+            return a.Equals(b);
+        }
+
+        public static bool operator !=(Student? a, Student? b)
+        {
+            return !(a == b);
+        }
         
         public void AddExams(params Exam[] newExams)
         {
@@ -104,19 +164,48 @@ namespace teamwork
             {
                 return;
             }
-            int oldLength = exams.Length;
-            Array.Resize(ref exams, oldLength + newExams.Length);
-            Array.Copy(newExams, 0, exams, oldLength, newExams.Length);
+
+            exams.AddRange(newExams);
+        }
+
+        public void AddTests(params Test[] newTests)
+        {
+            if (newTests == null || newTests.Length == 0)
+            {
+                return;
+            }
+
+            tests.AddRange(newTests);
         }
 
         public override string ToString()
         {
-            return $"Студент: {data}\nОбразование: {education}, Группа: {groupNumber}\nЭкзамены: {string.Join<Exam>("; ", exams)}";
+            string result = $"Студент: {base.ToString()}\n" +
+                            $"Образование: {education}, Группа: {groupNumber}\n";
+
+            result += "Экзамены:\n";
+
+            foreach (Exam exam in exams)
+            {
+                result += exam.ToString() + "\n";
+            }
+
+            result += "Зачеты:\n";
+
+            foreach (Test test in tests)
+            {
+                result += test.ToString() + "\n";
+            }
+
+            return result;
         }
 
-        public virtual string ToShortString()
+        public override string ToShortString()
         {
-            return $"Студент: {data}\nОбразование: {education}, Группа: {groupNumber}\nСредний балл: {GetAvg:F2}";
+            return $"Студент: {base.ToString()}\n" +
+                   $"Образование: {education}, Группа: {groupNumber}\n" +
+                   $"Средний балл: {GetAvg:F2}";
         }
     }
+    
 }

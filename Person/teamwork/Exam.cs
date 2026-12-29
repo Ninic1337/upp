@@ -35,7 +35,31 @@ namespace teamwork
             set{
                 DateOfExam = value;}
         }
+        public override bool Equals(object? obj)
+        {
+            if (obj is not Exam other) return false;
 
+            return LessonName == other.LessonName &&
+                   Mark == other.Mark &&
+                   DateOfExam == other.DateOfExam;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(LessonName, Mark, DateOfExam);
+        }
+
+        public static bool operator ==(Exam? a, Exam? b)
+        {
+            if (ReferenceEquals(a, b)) return true;
+            if (a is null || b is null) return false;
+            return a.Equals(b);
+        }
+
+        public static bool operator !=(Exam? a, Exam? b)
+        {
+            return !(a == b);
+        }
         public virtual object DeepCopy()
         { 
             return new Exam(LessonName, Mark, DateOfExam);
