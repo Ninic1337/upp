@@ -10,7 +10,7 @@ enum Education
 
 namespace teamwork
 {
-    internal class Student : Person
+    internal class Student : Person, IEnumerable
     {
         private Education education;
         private int groupNumber;
@@ -71,7 +71,14 @@ namespace teamwork
         public int GroupNumber
         {
             get => groupNumber;
-            set => groupNumber = value;
+            set
+            {
+                if (value <= 100 || value > 599)
+                {
+                    throw new ArgumentException("Номер группы должен быть от 101 до 599");
+                }
+                groupNumber = value;
+            }
         }
 
         public ArrayList Exams
@@ -206,6 +213,116 @@ namespace teamwork
                    $"Образование: {education}, Группа: {groupNumber}\n" +
                    $"Средний балл: {GetAvg:F2}";
         }
+
+        public IEnumerable GetAll()
+        {
+            foreach (Test test in tests)
+            {
+                yield return test;
+            }
+
+            foreach (Exam exam in exams)
+            {
+                yield return exam;
+            }
+        }
+
+        public IEnumerable GetExamsWithMark(int mark)
+        {
+            foreach (Exam exam in exams)
+            {
+                if (exam.Mark > mark)
+                {
+                    yield return exam;
+                }
+            }
+        }
+
+        public IEnumerator GetEnumerator()
+        {
+            return new StudentEnumerator(this);
+        }
+
+        public IEnumerable GetPassedTestsAndExams()
+        {
+            foreach (Test test in tests)
+            {
+                if (test.IsPassed)
+                {
+                    yield return test;
+                }
+            }
+
+            foreach (Exam exam in exams)
+            {
+                if (exam.Mark > 2)
+                {
+                    yield return exam;
+                }
+            }
+        }
+
+        public IEnumerable GetPassedTestsWithExam()
+        {
+            foreach (Test test in tests)
+            {
+                if (!test.IsPassed)
+                {
+                    continue;
+                }
+
+                foreach (Exam exam in exams)
+                {
+                    if (exam.LessonName == test.LessonName && exam.Mark > 2)
+                    {
+                        yield return test;
+                        break;
+                    }
+                }
+            }
+        }
     }
-    
+
+    internal class StudentEnumerator : IEnumerator
+    {
+        private ArrayList subjects = new ArrayList();
+        private int position = -1;
+
+        public StudentEnumerator(Student student)
+        {
+            foreach (Exam exam in student.Exams)
+            {
+                foreach (Test test in student.Tests)
+                {
+                    if (exam.LessonName == test.LessonName && !subjects.Contains(exam.LessonName))
+                    {
+                        subjects.Add(exam.LessonName);
+                    }
+                }
+            }
+        }
+
+        public object Current
+        {
+            get
+            {
+                if (position < 0 || position >= subjects.Count)
+                {
+                    throw new InvalidOperationException();
+                }
+                return subjects[position];
+            }
+        }
+
+        public bool MoveNext()
+        {
+            position++;
+            return position < subjects.Count;
+        }
+
+        public void Reset()
+        {
+            position = -1;
+        }
+    }
 }
